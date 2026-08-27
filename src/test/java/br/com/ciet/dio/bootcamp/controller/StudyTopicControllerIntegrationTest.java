@@ -8,6 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
 
@@ -18,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 class StudyTopicControllerIntegrationTest {
 
     @Autowired
@@ -42,11 +44,11 @@ class StudyTopicControllerIntegrationTest {
                 .andReturn();
 
         Map<?, ?> payload = objectMapper.readValue(createResult.getResponse().getContentAsString(), Map.class);
-        int topicId = ((Number) payload.get("id")).intValue();
+        long topicId = ((Number) payload.get("id")).longValue();
 
         mockMvc.perform(get("/api/topics"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].title").value("Spring Boot API"));
+                .andExpect(jsonPath("$[*].title", org.hamcrest.Matchers.hasItem("Spring Boot API")));
 
         mockMvc.perform(get("/api/topics/{id}/ai-tip", topicId))
                 .andExpect(status().isOk())

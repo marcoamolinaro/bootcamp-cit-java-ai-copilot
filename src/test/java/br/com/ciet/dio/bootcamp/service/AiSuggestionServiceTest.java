@@ -14,4 +14,11 @@ class AiSuggestionServiceTest {
 
         assertThat(tip).contains("API REST");
     }
+
+    @Test
+    void shouldReturnTestSpecificTipForEnglishKeyword() {
+        String tip = service.generateTip("Unit test strategy", "MockMvc and JUnit");
+
+        assertThat(tip).contains("testes unitários");
+    }
 }
